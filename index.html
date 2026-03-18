@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WABkup</title>
+  <style>
+    /* ===================== RESET & BASE ===================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-app:          #e5ddd5;
+      --bg-screen:       #f0f2f5;
+      --bg-header:       #075e54;
+      --bg-header-2:     #128c7e;
+      --bg-bubble-own:   #dcf8c6;
+      --bg-bubble-other: #ffffff;
+      --bg-system:       rgba(255,255,255,0.78);
+      --bg-controls:     #ffffff;
+      --bg-search:       #f0f2f5;
+      --bg-input:        #ffffff;
+      --bg-stats:        #ffffff;
+      --bg-modal:        rgba(0,0,0,0.5);
+      --bg-modal-card:   #ffffff;
+      --bg-pill:         #f0f2f5;
+      --bg-pill-active:  #128c7e;
+      --bg-drop:         #ffffff;
+      --bg-import:       #f0f2f5;
+
+      --text-primary:    #111b21;
+      --text-secondary:  #667781;
+      --text-header:     #ffffff;
+      --text-bubble-own: #111b21;
+      --text-system:     #54656f;
+      --text-time:       #667781;
+      --text-sender:     #1fa855;
+      --text-pill:       #54656f;
+      --text-pill-active:#ffffff;
+      --text-brand:      #075e54;
+
+      --accent:          #25d366;
+      --accent-dark:     #128c7e;
+      --danger:          #ea4335;
+      --mark-bg:         #fff176;
+      --mark-current:    #ffa000;
+
+      --border:          #e9edef;
+      --shadow-sm:       0 1px 2px rgba(0,0,0,0.12);
+      --shadow-md:       0 2px 8px rgba(0,0,0,0.14);
+      --shadow-lg:       0 4px 24px rgba(0,0,0,0.18);
+
+      --radius-bubble:   8px;
+      --radius-sm:       6px;
+      --radius-md:       12px;
+      --radius-lg:       16px;
+      --radius-pill:     999px;
+
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      --font-mono: 'SF Mono', 'Fira Code', monospace;
+
+      --header-h:        56px;
+      --search-h:        48px;
+      --controls-h:      52px;
+
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-app:          #0b141a;
+      --bg-screen:       #111b21;
+      --bg-header:       #1f2c34;
+      --bg-header-2:     #1f2c34;
+      --bg-bubble-own:   #005c4b;
+      --bg-bubble-other: #1f2c34;
+      --bg-system:       rgba(31,44,52,0.9);
+      --bg-controls:     #1f2c34;
+      --bg-search:       #111b21;
+      --bg-input:        #2a3942;
+      --bg-stats:        #1f2c34;
+      --bg-modal:        rgba(0,0,0,0.7);
+      --bg-modal-card:   #1f2c34;
+      --bg-pill:         #2a3942;
+      --bg-pill-active:  #00a884;
+      --bg-drop:         #1f2c34;
+      --bg-import:       #111b21;
+
+      --text-primary:    #e9edef;
+      --text-secondary:  #8696a0;
+      --text-header:     #e9edef;
+      --text-bubble-own: #e9edef;
+      --text-system:     #8696a0;
+      --text-time:       #8696a0;
+      --text-sender:     #00a884;
+      --text-pill:       #8696a0;
+      --text-pill-active:#ffffff;
+      --text-brand:      #00a884;
+
+      --accent:          #00a884;
+      --accent-dark:     #00a884;
+      --border:          #2a3942;
+      --shadow-sm:       0 1px 3px rgba(0,0,0,0.4);
+      --shadow-md:       0 2px 8px rgba(0,0,0,0.5);
+      --shadow-lg:       0 4px 24px rgba(0,0,0,0.6);
+      --mark-bg:         #b8860b;
+      --mark-current:    #e65100;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      font-size: 15px;
+      color: var(--text-primary);
+      background: var(--bg-screen);
+      overflow: hidden;
+    }
+
+    button {
+      font-family: var(--font);
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    input {
+      font-family: var(--font);
+      font-size: 15px;
+      border: none;
+      outline: none;
+      background: none;
+      color: var(--text-primary);
+    }
+
+    a { color: var(--accent-dark); text-decoration: underline; word-break: break-all; }
+    [data-theme="dark"] a { color: #53bdeb; }
+
+    mark {
+      background: var(--mark-bg);
+      color: var(--text-primary);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+    mark.current-match { background: var(--mark-current); color: #fff; }
+
+    .hidden { display: none !important; }
+
+    /* ===================== IMPORT SCREEN ===================== */
+    #screen-import {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100dvh;
+      background: var(--bg-import);
+      padding: 24px;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+    }
+    .brand-icon svg { width: 32px; height: 32px; fill: white; }
+    .brand h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-brand);
+      letter-spacing: -0.5px;
+    }
+    .brand p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    #drop-zone {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-drop);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 48px 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    #drop-zone:hover, #drop-zone.drag-over {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 6%, var(--bg-drop));
+      box-shadow: var(--shadow-md);
+    }
+    #drop-zone.drag-over { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+
+    .drop-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drop-icon svg { width: 32px; height: 32px; fill: var(--accent); }
+
+    .drop-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+    .drop-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .drop-or { font-size: 13px; color: var(--text-secondary); margin: 12px 0; }
+
+    .btn-pick {
+      display: inline-block;
+      padding: 10px 24px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-pick:hover { background: var(--accent-dark); box-shadow: var(--shadow-md); }
+
+    #file-input { display: none; }
+
+    .privacy-note {
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .privacy-note svg { width: 14px; height: 14px; fill: var(--accent); flex-shrink: 0; }
+
+    .import-error {
+      margin-top: 16px;
+      padding: 10px 16px;
+      background: #fdecea;
+      border: 1px solid #f44336;
+      border-radius: var(--radius-sm);
+      color: var(--danger);
+      font-size: 13px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+    }
+    [data-theme="dark"] .import-error { background: #2d1515; border-color: #c62828; }
+
+    /* ===================== VIEWER SCREEN ===================== */
+    #screen-viewer {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-app);
+    }
+
+    /* --- Header --- */
+    #top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: var(--header-h);
+      padding: 0 12px;
+      background: var(--bg-header);
+      color: var(--text-header);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    #btn-back {
+      color: var(--text-header);
+      font-size: 22px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      opacity: 0.9;
+      transition: opacity var(--transition);
+      flex-shrink: 0;
+    }
+    #btn-back:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+
+    .chat-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .chat-info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .chat-info-name {
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-info-sub {
+      font-size: 12px;
+      opacity: 0.8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .top-btn {
+      color: var(--text-header);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.9;
+      transition: opacity var(--transition), background var(--transition);
+    }
+    .top-btn:hover { opacity: 1; background: rgba(255,255,255,0.12); }
+    .top-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* --- Search Bar --- */
+    #search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: var(--search-h);
+      padding: 0 12px;
+      background: var(--bg-controls);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 9;
+      animation: slideDown 0.2s ease;
+    }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+    #search-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-search);
+      border-radius: var(--radius-pill);
+      padding: 6px 14px;
+    }
+    #search-input-wrap svg { width: 16px; height: 16px; fill: var(--text-secondary); flex-shrink: 0; }
+    #search-input { flex: 1; font-size: 15px; background: none; color: var(--text-primary); }
+    #search-input::placeholder { color: var(--text-secondary); }
+
+    #search-count {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      min-width: 50px;
+      text-align: right;
+    }
+    .search-nav-btn {
+      color: var(--text-secondary);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+    }
+    .search-nav-btn:hover { background: var(--bg-pill); color: var(--text-primary); }
+    .search-nav-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    #btn-search-close {
+      color: var(--text-secondary);
+      font-size: 18px;
+      padding: 4px 6px;
+      border-radius: 50%;
+    }
+    #btn-search-close:hover { background: var(--bg-pill); color: var(--text-primary); }
+
+    /* --- Controls Bar --- */
+    #controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-controls);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    #controls-bar::-webkit-scrollbar { display: none; }
+
+    #filter-participants {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    #filter-participants::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      background: var(--bg-pill);
+      color: var(--text-pill);
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background var(--transition), color var(--transition);
+      flex-shrink: 0;
+    }
+    .filter-pill:hover { background: var(--border); }
+    .filter-pill.active {
+      background: var(--bg-pill-active);
+      color: var(--text-pill-active);
+    }
+    .filter-pill .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.7;
+    }
+    .filter-pill.active .pill-dot { opacity: 1; }
+
+    #view-mode-toggle {
+      display: flex;
+      background: var(--bg-pill);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .view-btn {
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background var(--transition), color var(--transition);
+    }
+    .view-btn.active {
+      background: var(--bg-controls);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* --- Message List --- */
+    #message-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 4%;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      scroll-behavior: smooth;
+    }
+    #message-list::-webkit-scrollbar { width: 6px; }
+    #message-list::-webkit-scrollbar-track { background: transparent; }
+    #message-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+    [data-theme="dark"] #message-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); }
+
+    /* --- Date Separator --- */
+    .date-separator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 8px;
+    }
+    .date-separator span {
+      background: var(--bg-system);
+      color: var(--text-system);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    /* --- Message Bubbles --- */
+    .msg-bubble {
+      display: flex;
+      flex-direction: column;
+      max-width: 65%;
+      padding: 6px 10px 5px;
+      border-radius: var(--radius-bubble);
+      background: var(--bg-bubble-other);
+      box-shadow: var(--shadow-sm);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      position: relative;
+      margin-bottom: 1px;
+      transition: background var(--transition);
+    }
+
+    .msg-bubble.highlighted {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .msg--own {
+      align-self: flex-end;
+      background: var(--bg-bubble-own);
+      color: var(--text-bubble-own);
+      border-bottom-right-radius: 2px;
+    }
+    .msg--other {
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+
+    /* Tail */
+    .msg--own::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: -7px;
+      width: 0; height: 0;
+      border-left: 8px solid var(--bg-bubble-own);
+      border-top: 8px solid transparent;
+    }
+    .msg--other::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: -7px;
+      width: 0; height: 0;
+      border-right: 8px solid var(--bg-bubble-other);
+      border-top: 8px solid transparent;
+    }
+    [data-theme="dark"] .msg--other::before { border-right-color: var(--bg-bubble-other); }
+
+    /* Grouped (consecutive same sender — no tail, tighter spacing) */
+    .msg--grouped { margin-bottom: 0; }
+    .msg--grouped.msg--own { border-radius: var(--radius-bubble); border-bottom-right-radius: var(--radius-bubble); }
+    .msg--grouped.msg--own::after { display: none; }
+    .msg--grouped.msg--other { border-radius: var(--radius-bubble); border-bottom-left-radius: var(--radius-bubble); }
+    .msg--grouped.msg--other::before { display: none; }
+
+    /* First bubble in group (tail only on last in group) — gap before new sender */
+    .msg--group-start { margin-top: 8px; }
+
+    .msg-sender {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sender);
+      margin-bottom: 2px;
+    }
+    .msg--own .msg-sender { display: none; }
+
+    .msg-text {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+    }
+    [data-theme="dark"] .msg--own .msg-text { color: var(--text-bubble-own); }
+
+    .msg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .msg-time {
+      font-size: 11px;
+      color: var(--text-time);
+      flex-shrink: 0;
+    }
+
+    /* Media bubble */
+    .msg--media .msg-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+    .media-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* System message */
+    .msg-system {
+      align-self: center;
+      background: var(--bg-system);
+      color: var(--text-system);
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      margin: 6px 0;
+      text-align: center;
+      max-width: 80%;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(4px);
+    }
+
+    /* --- By Day View --- */
+    .day-group {
+      margin-bottom: 4px;
+    }
+    .day-group summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-controls);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      user-select: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      margin: 10px 0 4px;
+      transition: background var(--transition);
+    }
+    .day-group summary::-webkit-details-marker { display: none; }
+    .day-group summary:hover { background: var(--bg-pill); }
+
+    .day-toggle-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      transition: transform var(--transition);
+    }
+    .day-group[open] .day-toggle-icon { transform: rotate(90deg); }
+
+    .day-label { flex: 1; }
+    .day-count {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      background: var(--bg-pill);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .day-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      padding: 0 0 4px 0;
+    }
+
+    /* --- Stats Panel --- */
+    #stats-panel {
+      position: absolute;
+      top: var(--header-h);
+      right: 0;
+      width: 320px;
+      height: calc(100dvh - var(--header-h));
+      background: var(--bg-stats);
+      box-shadow: var(--shadow-lg);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      animation: slideInRight 0.25s ease;
+      overflow-y: auto;
+    }
+    @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    .stats-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .stats-header h2 { font-size: 17px; font-weight: 700; }
+    #btn-stats-close {
+      font-size: 20px;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: 50%;
+    }
+    #btn-stats-close:hover { background: var(--bg-pill); }
+
+    .stats-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+
+    .stats-card {
+      background: var(--bg-pill);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .stats-card-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .stats-card-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .stats-card-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stats-sender-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-sender-row:last-child { border-bottom: none; }
+    .stats-sender-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .stats-sender-info { flex: 1; min-width: 0; }
+    .stats-sender-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stats-sender-count { font-size: 12px; color: var(--text-secondary); }
+    .stats-sender-pct { font-size: 14px; font-weight: 600; color: var(--accent-dark); flex-shrink: 0; }
+
+    .stats-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .stats-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    /* --- Identity Modal --- */
+    #identity-modal {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-modal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-card {
+      background: var(--bg-modal-card);
+      border-radius: var(--radius-lg);
+      padding: 28px 28px 24px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: var(--shadow-lg);
+      animation: scaleIn 0.22s ease;
+    }
+    @keyframes scaleIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .modal-icon {
+      width: 52px;
+      height: 52px;
+      background: color-mix(in srgb, var(--accent) 15%, transparent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .modal-icon svg { width: 28px; height: 28px; fill: var(--accent); }
+
+    .modal-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .modal-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    #identity-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .identity-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-pill);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background var(--transition);
+      text-align: left;
+    }
+    .identity-btn:hover { background: color-mix(in srgb, var(--accent) 15%, var(--bg-pill)); }
+    .identity-btn-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .identity-btn-info { flex: 1; min-width: 0; }
+    .identity-btn-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .identity-btn-count { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+    .identity-btn-arrow { color: var(--text-secondary); font-size: 18px; flex-shrink: 0; }
+
+    /* --- Scroll to bottom btn --- */
+    #scroll-btn {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-controls);
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      transition: opacity var(--transition), transform var(--transition);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #scroll-btn.visible { opacity: 1; pointer-events: auto; }
+    #scroll-btn svg { width: 20px; height: 20px; fill: currentColor; }
+    #scroll-btn:hover { transform: scale(1.1); }
+
+    /* --- Empty State --- */
+    .empty-state {
+      align-self: center;
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-secondary);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .empty-state svg { width: 48px; height: 48px; fill: var(--border); }
+    .empty-state p { font-size: 15px; }
+
+    /* --- Loading --- */
+    .loading-bar {
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 999;
+      animation: loadBar 1.2s ease infinite;
+    }
+    @keyframes loadBar { 0%{width:0;left:0} 50%{width:70%;left:15%} 100%{width:0;left:100%} }
+
+    /* ===================== RESPONSIVE ===================== */
+    @media (max-width: 600px) {
+      .msg-bubble { max-width: 85%; }
+      #stats-panel { width: 100%; }
+      .stats-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 400px) {
+      .msg-bubble { max-width: 92%; }
+      #top-bar { padding: 0 8px; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== IMPORT SCREEN ===================== -->
+<div id="screen-import">
+  <div class="brand">
+    <div class="brand-logo">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </div>
+      <h1>WABkup</h1>
+    </div>
+    <p>Visualize seus históricos do WhatsApp</p>
+  </div>
+
+  <div id="drop-zone">
+    <div class="drop-icon">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zm-2 8l-3-3 1.4-1.4 1.6 1.6 3.6-3.6L15 10l-4 4v1z"/></svg>
+    </div>
+    <p class="drop-title">Solte o arquivo aqui</p>
+    <p class="drop-subtitle">Arquivo .txt exportado do WhatsApp</p>
+    <p class="drop-or">ou</p>
+    <label for="file-input" class="btn-pick">Escolher arquivo</label>
+    <input type="file" id="file-input" accept=".txt,.zip">
+  </div>
+
+  <p class="privacy-note">
+    <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+    Tudo roda localmente. Nenhum dado sai do seu browser.
+  </p>
+  <div id="import-error" class="import-error hidden"></div>
+</div>
+
+<!-- ===================== VIEWER SCREEN ===================== -->
+<div id="screen-viewer" class="hidden">
+
+  <!-- Header -->
+  <header id="top-bar">
+    <button id="btn-back" title="Voltar">&#8592;</button>
+    <div class="chat-avatar" id="chat-avatar">W</div>
+    <div class="chat-info">
+      <div class="chat-info-name" id="chat-info-name">Chat</div>
+      <div class="chat-info-sub" id="chat-info-sub"></div>
+    </div>
+    <div class="top-actions">
+      <button class="top-btn" id="btn-search-toggle" title="Buscar">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+      <button class="top-btn" id="btn-stats-toggle" title="Estatísticas">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      </button>
+      <button class="top-btn" id="btn-theme-toggle" title="Alternar tema">
+        <svg id="icon-theme" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18A9 9 0 0012 3zm0 16a7 7 0 110-14 7 7 0 010 14zm-1-11h2v6h-2zm0 8h2v2h-2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Search Bar -->
+  <div id="search-bar" class="hidden">
+    <div id="search-input-wrap">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input type="text" id="search-input" placeholder="Buscar mensagens..." autocomplete="off" spellcheck="false">
+    </div>
+    <span id="search-count"></span>
+    <button class="search-nav-btn" id="btn-search-prev" title="Anterior">
+      <svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
+    </button>
+    <button class="search-nav-btn" id="btn-search-next" title="Próximo">
+      <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+    </button>
+    <button id="btn-search-close" title="Fechar">✕</button>
+  </div>
+
+  <!-- Controls Bar -->
+  <div id="controls-bar">
+    <div id="filter-participants"></div>
+    <div id="view-mode-toggle">
+      <button class="view-btn active" data-mode="chrono">Cronológico</button>
+      <button class="view-btn" data-mode="byDay">Por Dia</button>
+    </div>
+  </div>
+
+  <!-- Stats Panel -->
+  <aside id="stats-panel" class="hidden">
+    <div class="stats-header">
+      <h2>Estatísticas</h2>
+      <button id="btn-stats-close">✕</button>
+    </div>
+    <div class="stats-body" id="stats-content"></div>
+  </aside>
+
+  <!-- Message List -->
+  <main id="message-list" style="position:relative;">
+    <button id="scroll-btn" title="Ir para o final">
+      <svg viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+    </button>
+  </main>
+
+  <!-- Identity Modal -->
+  <div id="identity-modal" class="hidden">
+    <div class="modal-card">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </div>
+      <h3>Qual participante é você?</h3>
+      <p>Suas mensagens serão exibidas à direita</p>
+      <div id="identity-options"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== CONSTANTS =====================
+const LTR_MARK = /\u200e/g;
+const BOM = /^\uFEFF/;
+
+const MSG_REGEX = /^\[(\d{2}\/\d{2}\/\d{2,4}),\s(\d{2}:\d{2}:\d{2})\]\s(.*?):\s([\s\S]*)$/;
+const SYS_REGEX = /^\[(\d{2}\/\d{2}\/\d{2,4}),\s(\d{2}:\d{2}:\d{2})\]\s(.*)/;
+
+const MEDIA_PATTERNS = [
+  { re: /^<\s*[Mm]edia\s+omitted\s*>$|^\u200e?<\s*[Mm]edia\s+omitted\s*>$/,    icon: '📎', label: 'Mídia omitida',    type: 'media' },
+  { re: /\.(jpg|jpeg|png|gif|webp|heic|heif)(\s*\(file attached\))?$/i,          icon: '🖼️', label: 'Imagem',          type: 'image' },
+  { re: /\.(mp4|mov|avi|mkv|3gp)(\s*\(file attached\))?$/i,                      icon: '🎬', label: 'Vídeo',           type: 'video' },
+  { re: /\.(mp3|ogg|opus|m4a|aac|wav)(\s*\(file attached\))?$/i,                 icon: '🎵', label: 'Áudio',           type: 'audio' },
+  { re: /\.(pdf|docx?|xlsx?|pptx?|txt)(\s*\(file attached\))?$/i,               icon: '📄', label: 'Documento',       type: 'document' },
+  { re: /\.(vcf)(\s*\(file attached\))?$/i,                                       icon: '👤', label: 'Contato',         type: 'contact' },
+  { re: /\.(sticker)(\s*\(file attached\))?$/i,                                   icon: '🎨', label: 'Sticker',         type: 'sticker' },
+  { re: /\(file attached\)$/i,                                                    icon: '📎', label: 'Arquivo',         type: 'file' },
+];
+
+const SENDER_COLORS = [
+  '#e53935','#d81b60','#8e24aa','#5e35b1',
+  '#1e88e5','#00897b','#43a047','#f57c00',
+  '#6d4c41','#546e7a'
+];
+
+const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                   'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DAYS_PT   = ['domingo','segunda-feira','terça-feira','quarta-feira',
+                   'quinta-feira','sexta-feira','sábado'];
+
+// ===================== STATE =====================
+const state = {
+  messages:      [],
+  participants:  [],
+  selfName:      null,
+  viewMode:      'chrono',
+  theme:         localStorage.getItem('wabkup-theme') || 'light',
+  activeFilters: new Set(),
+  searchQuery:   '',
+  searchResults: [],
+  searchIndex:   0,
+  screen:        'import',
+  statsOpen:     false,
+  searchOpen:    false,
+};
+
+// ===================== UTILS =====================
+function escapeHTML(str) {
+  if (!str) return '';
+  return str
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+function escapeAttr(str) { return escapeHTML(str); }
+function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function senderColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffffffff;
+  return SENDER_COLORS[Math.abs(h) % SENDER_COLORS.length];
+}
+
+function senderInitial(name) {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return name.slice(0,2).toUpperCase();
+}
+
+function parseDateStr(dateStr, timeStr) {
+  const [day, month, yr] = dateStr.split('/').map(Number);
+  const year = yr < 100 ? 2000 + yr : yr;
+  const [h, m, s] = timeStr.split(':').map(Number);
+  return new Date(year, month - 1, day, h, m, s);
+}
+
+function formatDateKey(date) {
+  if (!date) return 'unknown';
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,'0');
+  const d = String(date.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatDisplayDate(dateKey) {
+  if (!dateKey || dateKey === 'unknown') return 'Data desconhecida';
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const date = new Date(y, m-1, d);
+  const today = new Date();
+  const yesterday = new Date(today); yesterday.setDate(today.getDate()-1);
+  const todayKey = formatDateKey(today);
+  const yestKey  = formatDateKey(yesterday);
+  if (dateKey === todayKey)  return 'Hoje';
+  if (dateKey === yestKey)   return 'Ontem';
+  const dayName = DAYS_PT[date.getDay()];
+  return `${dayName.charAt(0).toUpperCase()+dayName.slice(1)}, ${d} de ${MONTHS_PT[m-1]} de ${y}`;
+}
+
+function formatDateRange(from, to) {
+  if (!from) return '';
+  const fmt = dk => {
+    const [y,m,d] = dk.split('-').map(Number);
+    return `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+  };
+  return from === to ? fmt(from) : `${fmt(from)} → ${fmt(to)}`;
+}
+
+function linkifyText(html) {
+  return html.replace(/(https?:\/\/[^\s<>"&]+)/g,
+    '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+
+function highlightText(text, query) {
+  const escaped = escapeHTML(text);
+  if (!query) return escaped;
+  const safe = escapeRegex(escapeHTML(query));
+  return escaped.replace(new RegExp(`(${safe})`, 'gi'), '<mark>$1</mark>');
+}
+
+function detectMedia(text) {
+  const t = text.trim();
+  for (const p of MEDIA_PATTERNS) {
+    if (p.re.test(t)) return { isMedia: true, mediaType: p.type, mediaIcon: p.icon, mediaLabel: p.label };
+  }
+  return { isMedia: false };
+}
+
+// ===================== PARSER =====================
+function parseChat(raw) {
+  const text = raw.replace(BOM, '');
+  const lines = text.split(/\r?\n/);
+  const messages = [];
+  let pending = null;
+  let id = 0;
+
+  function pushPending() {
+    if (!pending) return;
+    const mediaInfo = detectMedia(pending.text);
+    messages.push({ ...pending, ...mediaInfo, id: id++ });
+    pending = null;
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    // Try standard message regex: [date, time] Sender: text
+    const m = MSG_REGEX.exec(line);
+    if (m) {
+      pushPending();
+      const dateStr = m[1];
+      const timeStr = m[2];
+      const sender  = m[3].replace(LTR_MARK, '').trim();
+      const text    = m[4].replace(LTR_MARK, '');
+      const date    = parseDateStr(dateStr, timeStr);
+      pending = {
+        date,
+        dateKey: formatDateKey(date),
+        time:    timeStr.slice(0,5),
+        sender,
+        text,
+        isSystem: false,
+      };
+      continue;
+    }
+
+    // Try system message regex: [date, time] text (no colon separator)
+    const s = SYS_REGEX.exec(line);
+    if (s) {
+      pushPending();
+      const dateStr = s[1];
+      const timeStr = s[2];
+      const text    = s[3].replace(LTR_MARK, '').trim();
+      const date    = parseDateStr(dateStr, timeStr);
+      pending = {
+        date,
+        dateKey: formatDateKey(date),
+        time:    timeStr.slice(0,5),
+        sender:  'Sistema',
+        text,
+        isSystem: true,
+      };
+      // System messages are single-line typically, push immediately
+      pushPending();
+      continue;
+    }
+
+    // Continuation line (multi-line message)
+    if (pending && !pending.isSystem) {
+      pending.text += '\n' + line.replace(LTR_MARK, '');
+      continue;
+    }
+
+    // Unmatched line at start (e.g., raw system notice without timestamp)
+    if (!pending && line.replace(LTR_MARK, '').trim()) {
+      messages.push({
+        id: id++,
+        date: null,
+        dateKey: 'unknown',
+        time: '',
+        sender: 'Sistema',
+        text: line.replace(LTR_MARK, '').trim(),
+        isSystem: true,
+        isMedia: false,
+        mediaType: null,
+      });
+    }
+  }
+  pushPending();
+  return messages;
+}
+
+function detectParticipants(messages) {
+  const counts = {};
+  messages.filter(m => !m.isSystem).forEach(m => {
+    counts[m.sender] = (counts[m.sender] || 0) + 1;
+  });
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => ({ name, count }));
+}
+
+// ===================== DERIVED DATA =====================
+function getFilteredMessages() {
+  let msgs = state.messages;
+  if (state.activeFilters.size > 0) {
+    msgs = msgs.filter(m => m.isSystem || state.activeFilters.has(m.sender));
+  }
+  if (state.searchQuery.trim()) {
+    const q = state.searchQuery.toLowerCase();
+    msgs = msgs.filter(m => m.text.toLowerCase().includes(q));
+  }
+  return msgs;
+}
+
+function computeStats() {
+  const msgs = state.messages.filter(m => !m.isSystem);
+  const byDay = {};
+  const bySender = {};
+  msgs.forEach(m => {
+    byDay[m.dateKey] = (byDay[m.dateKey] || 0) + 1;
+    bySender[m.sender] = (bySender[m.sender] || 0) + 1;
+  });
+  const sortedDays = Object.entries(byDay).sort((a,b) => b[1]-a[1]);
+  const dates = Object.keys(byDay).sort();
+  return {
+    total: msgs.length,
+    bySender,
+    from: dates[0] || null,
+    to:   dates[dates.length-1] || null,
+    mostActiveDay: sortedDays[0] || null,
+    totalDays: dates.length,
+    mediaCount: state.messages.filter(m => m.isMedia).length,
+  };
+}
+
+// ===================== RENDERING =====================
+function createBubbleEl(msg, query, currentMatchId) {
+  if (msg.isSystem) {
+    const el = document.createElement('div');
+    el.className = 'msg-system';
+    el.textContent = msg.text;
+    return el;
+  }
+
+  const isOwn = msg.sender === state.selfName;
+  const el = document.createElement('div');
+  el.className = `msg-bubble msg--${isOwn ? 'own' : 'other'}`;
+  el.dataset.id = msg.id;
+  el.dataset.sender = msg.sender;
+
+  // Highlight current search match
+  if (query && state.searchResults.includes(msg.id)) {
+    if (msg.id === state.searchResults[state.searchIndex]) {
+      el.classList.add('highlighted');
+    }
+  }
+
+  let inner = '';
+
+  // Sender name (only for other, and only in group chats)
+  if (!isOwn && state.participants.length > 2) {
+    inner += `<span class="msg-sender" style="color:${senderColor(msg.sender)}">${escapeHTML(msg.sender)}</span>`;
+  } else if (!isOwn && state.participants.length === 2) {
+    // Still show sender in 2-person if "self" isn't set yet
+    if (!state.selfName) {
+      inner += `<span class="msg-sender">${escapeHTML(msg.sender)}</span>`;
+    }
+  }
+
+  // Text content
+  if (msg.isMedia) {
+    const mediaInfo = MEDIA_PATTERNS.find(p => p.re.test(msg.text.trim()));
+    const icon  = mediaInfo ? mediaInfo.icon : '📎';
+    const label = mediaInfo ? mediaInfo.label : 'Arquivo';
+    inner += `<p class="msg-text msg--media"><span class="media-icon">${icon}</span><span>${escapeHTML(label)}</span></p>`;
+  } else {
+    const highlighted = highlightText(msg.text, query);
+    const linked = linkifyText(highlighted);
+    inner += `<p class="msg-text">${linked}</p>`;
+  }
+
+  // Footer: time
+  inner += `<div class="msg-footer"><span class="msg-time">${escapeHTML(msg.time)}</span></div>`;
+
+  el.innerHTML = inner;
+  return el;
+}
+
+function createDateSepEl(dateKey) {
+  const el = document.createElement('div');
+  el.className = 'date-separator';
+  el.innerHTML = `<span>${escapeHTML(formatDisplayDate(dateKey))}</span>`;
+  return el;
+}
+
+function renderChronological(msgs, container, query) {
+  const frag = document.createDocumentFragment();
+  let lastDateKey = null;
+  let lastSender = null;
+  let lastEl = null;
+
+  msgs.forEach((msg, idx) => {
+    // Date separator
+    if (!msg.isSystem && msg.dateKey !== lastDateKey) {
+      frag.appendChild(createDateSepEl(msg.dateKey));
+      lastDateKey = msg.dateKey;
+      lastSender = null;
+    }
+
+    const el = createBubbleEl(msg, query);
+
+    // Grouping
+    if (!msg.isSystem) {
+      const sameGroup = msg.sender === lastSender;
+      if (sameGroup) {
+        el.classList.add('msg--grouped');
+        if (lastEl && !lastEl.classList.contains('msg--grouped')) {
+          // previous was first in group, now we add current
+        }
+      } else {
+        el.classList.add('msg--group-start');
+        lastSender = msg.sender;
+      }
+      lastEl = el;
+    }
+
+    frag.appendChild(el);
+  });
+
+  container.appendChild(frag);
+}
+
+function renderByDay(msgs, container, query) {
+  // Group by dateKey
+  const groups = [];
+  const map = {};
+  msgs.forEach(msg => {
+    const key = msg.isSystem ? (msg.dateKey || 'unknown') : msg.dateKey;
+    if (!map[key]) {
+      map[key] = [];
+      groups.push(key);
+    }
+    map[key].push(msg);
+  });
+
+  const frag = document.createDocumentFragment();
+  groups.forEach(dateKey => {
+    const dayMsgs = map[dateKey];
+    const details = document.createElement('details');
+    details.className = 'day-group';
+    details.open = true;
+
+    const nonSystem = dayMsgs.filter(m => !m.isSystem);
+    details.innerHTML = `
+      <summary>
+        <span class="day-toggle-icon">&#9654;</span>
+        <span class="day-label">${escapeHTML(formatDisplayDate(dateKey))}</span>
+        <span class="day-count">${nonSystem.length} msg${nonSystem.length !== 1 ? 's' : ''}</span>
+      </summary>
+    `;
+    const dayContainer = document.createElement('div');
+    dayContainer.className = 'day-messages';
+
+    let lastSender = null;
+    dayMsgs.forEach(msg => {
+      const el = createBubbleEl(msg, query);
+      if (!msg.isSystem) {
+        if (msg.sender === lastSender) el.classList.add('msg--grouped');
+        else { el.classList.add('msg--group-start'); lastSender = msg.sender; }
+      }
+      dayContainer.appendChild(el);
+    });
+
+    details.appendChild(dayContainer);
+    frag.appendChild(details);
+  });
+
+  container.appendChild(frag);
+}
+
+function renderMessages() {
+  const list = document.getElementById('message-list');
+  const scrollBtn = document.getElementById('scroll-btn');
+
+  // Keep scroll position if possible
+  const wasAtBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+
+  // Clear existing content but keep scroll-btn
+  while (list.firstChild && list.firstChild !== scrollBtn) {
+    list.removeChild(list.firstChild);
+  }
+
+  const msgs = getFilteredMessages();
+  const query = state.searchQuery.trim();
+
+  if (msgs.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = `
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+      <p>${query ? 'Nenhuma mensagem encontrada para "' + escapeHTML(query) + '"' : 'Nenhuma mensagem para exibir'}</p>
+    `;
+    list.insertBefore(empty, scrollBtn);
+    return;
+  }
+
+  const tempContainer = document.createElement('div');
+
+  if (state.viewMode === 'byDay') {
+    renderByDay(msgs, tempContainer, query);
+  } else {
+    renderChronological(msgs, tempContainer, query);
+  }
+
+  // Move all children to list (before scroll-btn)
+  while (tempContainer.firstChild) {
+    list.insertBefore(tempContainer.firstChild, scrollBtn);
+  }
+
+  if (wasAtBottom && !query) {
+    list.scrollTop = list.scrollHeight;
+  }
+
+  // Scroll to current search match
+  if (query && state.searchResults.length > 0) {
+    const matchId = state.searchResults[state.searchIndex];
+    const matchEl = list.querySelector(`[data-id="${matchId}"]`);
+    if (matchEl) {
+      setTimeout(() => matchEl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+      matchEl.classList.add('highlighted');
+    }
+  }
+}
+
+function renderParticipants() {
+  const container = document.getElementById('filter-participants');
+  container.innerHTML = '';
+
+  // "All" pill
+  const allActive = state.activeFilters.size === 0;
+  const allPill = document.createElement('button');
+  allPill.className = `filter-pill ${allActive ? 'active' : ''}`;
+  allPill.innerHTML = '<span class="pill-dot"></span> Todos';
+  allPill.addEventListener('click', () => setState({ activeFilters: new Set() }));
+  container.appendChild(allPill);
+
+  state.participants.forEach(p => {
+    const active = !allActive && state.activeFilters.has(p.name);
+    const pill = document.createElement('button');
+    pill.className = `filter-pill ${active ? 'active' : ''}`;
+    const dot = active ? `<span class="pill-dot" style="background:${senderColor(p.name)}"></span>` : `<span class="pill-dot"></span>`;
+    pill.innerHTML = `${dot} ${escapeHTML(p.name)} <span style="opacity:0.7">${p.count}</span>`;
+    if (active) pill.style.background = senderColor(p.name);
+    pill.addEventListener('click', () => {
+      const filters = new Set(state.activeFilters);
+      if (filters.has(p.name)) { filters.delete(p.name); }
+      else { filters.add(p.name); }
+      if (filters.size === state.participants.length || filters.size === 0) {
+        setState({ activeFilters: new Set() });
+      } else {
+        setState({ activeFilters: filters });
+      }
+    });
+    container.appendChild(pill);
+  });
+}
+
+function renderStats() {
+  if (!state.statsOpen) return;
+  const st = computeStats();
+  const container = document.getElementById('stats-content');
+  container.innerHTML = '';
+
+  // Total messages
+  const rowTop = document.createElement('div');
+  rowTop.className = 'stats-row';
+  rowTop.innerHTML = `
+    <div class="stats-card">
+      <div class="stats-card-label">Total de mensagens</div>
+      <div class="stats-card-value">${st.total.toLocaleString('pt-BR')}</div>
+      <div class="stats-card-sub">${st.totalDays} dia${st.totalDays !== 1 ? 's' : ''} de conversa</div>
+    </div>
+    <div class="stats-card">
+      <div class="stats-card-label">Mídias</div>
+      <div class="stats-card-value">${st.mediaCount.toLocaleString('pt-BR')}</div>
+      <div class="stats-card-sub">${st.total > 0 ? Math.round(st.mediaCount/st.total*100) : 0}% do total</div>
+    </div>
+  `;
+  container.appendChild(rowTop);
+
+  // Date range
+  if (st.from) {
+    const rangeCard = document.createElement('div');
+    rangeCard.className = 'stats-card';
+    rangeCard.innerHTML = `
+      <div class="stats-card-label">Período</div>
+      <div class="stats-card-value" style="font-size:18px;">${escapeHTML(formatDateRange(st.from, st.to))}</div>
+    `;
+    container.appendChild(rangeCard);
+  }
+
+  // Most active day
+  if (st.mostActiveDay) {
+    const dayCard = document.createElement('div');
+    dayCard.className = 'stats-card';
+    dayCard.innerHTML = `
+      <div class="stats-card-label">Dia mais ativo</div>
+      <div class="stats-card-value" style="font-size:18px;">${escapeHTML(formatDisplayDate(st.mostActiveDay[0]))}</div>
+      <div class="stats-card-sub">${st.mostActiveDay[1]} mensagens</div>
+    `;
+    container.appendChild(dayCard);
+  }
+
+  // Per sender
+  const senderCard = document.createElement('div');
+  senderCard.className = 'stats-card';
+  senderCard.innerHTML = '<div class="stats-card-label">Por participante</div>';
+  const senderList = document.createElement('div');
+  senderList.style.marginTop = '10px';
+
+  Object.entries(st.bySender).sort((a,b) => b[1]-a[1]).forEach(([name, count]) => {
+    const pct = st.total > 0 ? Math.round(count/st.total*100) : 0;
+    const color = senderColor(name);
+    const row = document.createElement('div');
+    row.className = 'stats-sender-row';
+    row.innerHTML = `
+      <div class="stats-sender-avatar" style="background:${color}">${escapeHTML(senderInitial(name))}</div>
+      <div class="stats-sender-info">
+        <div class="stats-sender-name">${escapeHTML(name)}</div>
+        <div class="stats-sender-count">${count.toLocaleString('pt-BR')} mensagens</div>
+        <div class="stats-bar"><div class="stats-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>
+      <div class="stats-sender-pct">${pct}%</div>
+    `;
+    senderList.appendChild(row);
+  });
+
+  senderCard.appendChild(senderList);
+  container.appendChild(senderCard);
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = state.theme;
+  const icon = document.getElementById('icon-theme');
+  if (state.theme === 'dark') {
+    icon.innerHTML = '<path d="M12 3a9 9 0 100 18A9 9 0 0012 3zm0 16a7 7 0 110-14 7 7 0 010 14zm0-12a5 5 0 100 10A5 5 0 0012 7z"/>';
+  } else {
+    icon.innerHTML = '<path d="M12 3a9 9 0 100 18A9 9 0 0012 3zm0 16a7 7 0 110-14 7 7 0 010 14zm-1-11h2v6h-2zm0 8h2v2h-2z"/>';
+  }
+}
+
+function syncSearchUI() {
+  const bar = document.getElementById('search-bar');
+  const count = document.getElementById('search-count');
+  if (!state.searchOpen) { bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  if (state.searchQuery) {
+    const n = state.searchResults.length;
+    count.textContent = n > 0 ? `${state.searchIndex + 1} de ${n}` : '0 resultados';
+  } else {
+    count.textContent = '';
+  }
+}
+
+function updateHeaderInfo() {
+  const names = state.participants.map(p => p.name).join(', ');
+  document.getElementById('chat-info-name').textContent = names || 'Chat';
+  document.getElementById('chat-info-sub').textContent =
+    `${state.messages.length.toLocaleString('pt-BR')} mensagens`;
+  const initials = state.participants.length > 0
+    ? senderInitial(state.participants[0].name)
+    : 'W';
+  const avatar = document.getElementById('chat-avatar');
+  avatar.textContent = initials;
+  if (state.participants.length > 0) {
+    avatar.style.background = senderColor(state.participants[0].name);
+  }
+}
+
+// ===================== STATE MUTATIONS =====================
+function setState(patch) {
+  Object.assign(state, patch);
+  render();
+}
+
+function render() {
+  applyTheme();
+
+  const isImport = state.screen === 'import';
+  document.getElementById('screen-import').classList.toggle('hidden', !isImport);
+  document.getElementById('screen-viewer').classList.toggle('hidden', isImport);
+
+  if (isImport) return;
+
+  document.getElementById('stats-panel').classList.toggle('hidden', !state.statsOpen);
+
+  renderParticipants();
+  renderStats();
+  syncSearchUI();
+  renderMessages();
+
+  // View mode buttons
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === state.viewMode);
+  });
+}
+
+// ===================== SEARCH =====================
+function buildSearchIndex(query) {
+  if (!query.trim()) return [];
+  const q = query.toLowerCase();
+  return state.messages
+    .filter(m => !m.isSystem && m.text.toLowerCase().includes(q))
+    .map(m => m.id);
+}
+
+let searchDebounce;
+function onSearchInput(e) {
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(() => {
+    const q = e.target.value;
+    const results = buildSearchIndex(q);
+    setState({ searchQuery: q, searchResults: results, searchIndex: 0 });
+  }, 150);
+}
+
+function navigateSearch(dir) {
+  const len = state.searchResults.length;
+  if (!len) return;
+  let idx = state.searchIndex + dir;
+  if (idx < 0) idx = len - 1;
+  if (idx >= len) idx = 0;
+  setState({ searchIndex: idx });
+}
+
+// ===================== FILE LOADING =====================
+function showImportError(msg) {
+  const el = document.getElementById('import-error');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+function loadFile(file) {
+  document.getElementById('import-error').classList.add('hidden');
+  const reader = new FileReader();
+  reader.onload = e => {
+    const raw = e.target.result;
+    const messages = parseChat(raw);
+    if (!messages || messages.length === 0) {
+      showImportError('Nenhuma mensagem encontrada. Verifique se é um arquivo .txt exportado do WhatsApp.');
+      return;
+    }
+    const participants = detectParticipants(messages);
+    Object.assign(state, {
+      messages, participants,
+      selfName: null,
+      activeFilters: new Set(),
+      searchQuery: '', searchResults: [], searchIndex: 0,
+      screen: 'viewer', statsOpen: false, searchOpen: false,
+    });
+    applyTheme();
+    updateHeaderInfo();
+    render();
+    showIdentityModal(participants);
+  };
+  reader.onerror = () => showImportError('Erro ao ler o arquivo. Tente novamente.');
+  reader.readAsText(file, 'UTF-8');
+}
+
+// ===================== IDENTITY MODAL =====================
+function showIdentityModal(participants) {
+  const modal  = document.getElementById('identity-modal');
+  const opts   = document.getElementById('identity-options');
+  opts.innerHTML = '';
+
+  participants.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'identity-btn';
+    btn.innerHTML = `
+      <div class="identity-btn-avatar" style="background:${senderColor(p.name)}">${escapeHTML(senderInitial(p.name))}</div>
+      <div class="identity-btn-info">
+        <div class="identity-btn-name">${escapeHTML(p.name)}</div>
+        <div class="identity-btn-count">${p.count} mensagens</div>
+      </div>
+      <span class="identity-btn-arrow">›</span>
+    `;
+    btn.addEventListener('click', () => {
+      modal.classList.add('hidden');
+      setState({ selfName: p.name });
+      // Scroll to bottom after identity selected
+      setTimeout(() => {
+        const list = document.getElementById('message-list');
+        list.scrollTop = list.scrollHeight;
+      }, 100);
+    });
+    opts.appendChild(btn);
+  });
+
+  // "None / Skip" option
+  const skip = document.createElement('button');
+  skip.className = 'identity-btn';
+  skip.style.opacity = '0.6';
+  skip.innerHTML = `
+    <div class="identity-btn-avatar" style="background:#90a4ae">?</div>
+    <div class="identity-btn-info">
+      <div class="identity-btn-name">Não sou nenhum</div>
+      <div class="identity-btn-count">Exibir todas à esquerda</div>
+    </div>
+    <span class="identity-btn-arrow">›</span>
+  `;
+  skip.addEventListener('click', () => {
+    modal.classList.add('hidden');
+    setState({ selfName: '__none__' });
+  });
+  opts.appendChild(skip);
+
+  modal.classList.remove('hidden');
+}
+
+// ===================== EVENT HANDLERS =====================
+function setupDropZone() {
+  const zone  = document.getElementById('drop-zone');
+  const input = document.getElementById('file-input');
+
+  zone.addEventListener('dragover', e => {
+    e.preventDefault();
+    zone.classList.add('drag-over');
+  });
+  zone.addEventListener('dragleave', e => {
+    if (!zone.contains(e.relatedTarget)) zone.classList.remove('drag-over');
+  });
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) loadFile(file);
+  });
+  zone.addEventListener('click', e => {
+    if (e.target.tagName !== 'LABEL') input.click();
+  });
+  input.addEventListener('change', e => {
+    if (e.target.files[0]) loadFile(e.target.files[0]);
+    e.target.value = '';
+  });
+}
+
+function setupSearch() {
+  document.getElementById('btn-search-toggle').addEventListener('click', () => {
+    const open = !state.searchOpen;
+    setState({ searchOpen: open });
+    if (open) setTimeout(() => document.getElementById('search-input').focus(), 50);
+  });
+  document.getElementById('search-input').addEventListener('input', onSearchInput);
+  document.getElementById('btn-search-prev').addEventListener('click', () => navigateSearch(-1));
+  document.getElementById('btn-search-next').addEventListener('click', () => navigateSearch(1));
+  document.getElementById('btn-search-close').addEventListener('click', () => {
+    document.getElementById('search-input').value = '';
+    setState({ searchOpen: false, searchQuery: '', searchResults: [], searchIndex: 0 });
+  });
+  document.getElementById('search-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.shiftKey ? navigateSearch(-1) : navigateSearch(1); }
+    if (e.key === 'Escape') document.getElementById('btn-search-close').click();
+  });
+}
+
+function setupViewControls() {
+  document.getElementById('view-mode-toggle').addEventListener('click', e => {
+    const btn = e.target.closest('.view-btn');
+    if (btn) setState({ viewMode: btn.dataset.mode });
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    setState({ screen: 'import', messages: [], participants: [], selfName: null,
+                activeFilters: new Set(), searchQuery: '', searchResults: [],
+                searchIndex: 0, statsOpen: false, searchOpen: false });
+    document.getElementById('search-input').value = '';
+  });
+
+  document.getElementById('btn-stats-toggle').addEventListener('click', () => {
+    setState({ statsOpen: !state.statsOpen });
+  });
+  document.getElementById('btn-stats-close').addEventListener('click', () => {
+    setState({ statsOpen: false });
+  });
+
+  document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+    const newTheme = state.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('wabkup-theme', newTheme);
+    setState({ theme: newTheme });
+  });
+}
+
+function setupScrollBtn() {
+  const list = document.getElementById('message-list');
+  const btn  = document.getElementById('scroll-btn');
+
+  list.addEventListener('scroll', () => {
+    const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
+    btn.classList.toggle('visible', !atBottom && list.scrollHeight > list.clientHeight * 1.5);
+  });
+
+  btn.addEventListener('click', () => {
+    list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+  });
+}
+
+// Keyboard shortcuts
+function setupKeyboard() {
+  document.addEventListener('keydown', e => {
+    if (state.screen !== 'viewer') return;
+    if (e.key === 'f' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      setState({ searchOpen: true });
+      setTimeout(() => document.getElementById('search-input').focus(), 50);
+    }
+    if (e.key === 'Escape' && state.statsOpen) setState({ statsOpen: false });
+  });
+}
+
+// ===================== INIT =====================
+function init() {
+  applyTheme();
+  setupDropZone();
+  setupSearch();
+  setupViewControls();
+  setupScrollBtn();
+  setupKeyboard();
+
+  // Initial render
+  render();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
